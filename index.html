@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Missão Luiza ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#ff2f6d,#ff9eb5);
+  color:white;
+  text-align:center;
+  overflow:hidden;
+}
+.hidden{display:none;}
+#app{max-width:420px;margin:auto;padding:15px;}
+.card{
+  background: rgba(0,0,0,0.45);
+  border-radius:25px;
+  padding:20px;
+  box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+button{
+  width:100%;
+  padding:15px;
+  margin:10px 0;
+  border:none;
+  border-radius:20px;
+  font-size:18px;
+}
+button:active{transform:scale(.92)}
+
+.heart{font-size:50px;margin:15px;display:inline-block}
+
+/* chuva de corações */
+.falling{
+  position:fixed;
+  top:-40px;
+  font-size:30px;
+  animation:fall linear forwards;
+}
+@keyframes fall{to{transform:translateY(110vh);opacity:0}}
+
+/* troll */
+#trollBox{
+ position:fixed;inset:0;
+ background:rgba(0,0,0,.85);
+ display:none;flex-direction:column;
+ align-items:center;justify-content:center;z-index:999;
+}
+#trollBox img{width:220px;border-radius:15px;}
+#trollBox p{font-size:28px;margin:10px;}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.mem{background:#fff;color:black;font-size:28px;padding:20px;border-radius:15px;}
+
+/* FINAL */
+@keyframes piscar{
+  0%{opacity:1;}
+  50%{opacity:.3;}
+  100%{opacity:1;}
+}
+.nomeLuiza{
+  animation:piscar 1s infinite;
+  font-weight:bold;
+}
+.confete{
+  position:fixed;
+  top:-10px;
+  font-size:20px;
+  animation:cair linear forwards;
+}
+@keyframes cair{
+  to{transform:translateY(110vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="loveSound" src="https://cdn.pixabay.com/download/audio/2022/10/18/audio_4b3f1cc2f1.mp3?filename=romantic-ambient-12582.mp3"></audio>
+
+<div id="app">
+
+<div id="home" class="card">
+<h1>🎮 Missão: Luiza</h1>
+<p>Modo HARD ativado.</p>
+<button onclick="start()">COMEÇAR</button>
+</div>
+
+<div id="game" class="card hidden"></div>
+
+<div id="final" class="card hidden">
+<h2>🏆 Zerou</h2>
+<p class="nomeLuiza">Luiza ❤️</p>
+<p>
+Não foi bug.<br>
+Foi erro meu.<br><br>
+<strong>Muito bem, agora já sabe oq eu quero né? 😏 Amo vocêeeeeeeee.</strong>
+</p>
+</div>
+
+</div>
+
+<div id="trollBox">
+<img src="teupai.jpeg">
+<p>teu pai</p>
+<button onclick="closeTroll()">ok</button>
+</div>
+
+<script>
+let fase=1;
+let memSel=[], memOk=0;
+let timer;
+
+function start(){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ loadFase();
+ heartsRain();
+}
+
+function wrong(){
+ document.getElementById("trollBox").style.display="flex";
+ clearTimeout(timer);
+}
+function closeTroll(){
+ document.getElementById("trollBox").style.display="none";
+}
+function next(){
+ fase++; loadFase();
+}
+
+function loadFase(){
+ let g=document.getElementById("game");
+ g.innerHTML="";
+ clearTimeout(timer);
+
+ if(fase==1){
+ let pos=Math.floor(Math.random()*5);
+ g.innerHTML="<h2>Fase 1</h2><p>Coração certo</p>";
+ for(let i=0;i<5;i++){
+   g.innerHTML+=`<span class="heart" onclick="${i==pos?'next()':'wrong()'}">${i==pos?'❤️':'💔'}</span>`;
+ }
+ timer=setTimeout(wrong,4000);
+ }
+
+ if(fase==2){
+ let a=Math.floor(Math.random()*10)+5;
+ let b=Math.floor(Math.random()*10)+5;
+ let r=a+b;
+ let ops=[r,r+1,r-1,r+2];
+ ops.sort(()=>Math.random()-.5);
+ g.innerHTML=`<h2>Fase 2</h2><p>${a} + ${b}</p>`;
+ ops.forEach(o=>{
+ g.innerHTML+=`<button onclick="${o==r?'next()':'wrong()'}">${o}</button>`;
+ });
+ timer=setTimeout(wrong,5000);
+ }
+
+ if(fase==3){
+ let n=Math.floor(Math.random()*5)+1;
+ g.innerHTML="<h2>Fase 3</h2><p>Adivinha 1 a 5</p>";
+ for(let i=1;i<=5;i++)
+ g.innerHTML+=`<button onclick="${i==n?'next()':'wrong()'}">${i}</button>`;
+ timer=setTimeout(wrong,4000);
+ }
+
+ if(fase==4){
+ let good=Math.floor(Math.random()*4);
+ g.innerHTML="<h2>Fase 4</h2><p>Botão troll</p>";
+ for(let i=0;i<4;i++){
+ g.innerHTML+=`<button onclick="${i==good?'next()':'wrong()'}">Continuar</button>`;
+ }
+ timer=setTimeout(wrong,3000);
+ }
+
+ if(fase==5){
+ let emojis=["💀","👀","😡","🤡","❤️","😈"];
+ let good=Math.floor(Math.random()*emojis.length);
+ g.innerHTML="<h2>Fase 5</h2><p>Emoji certo</p>";
+ emojis.forEach((e,i)=>{
+ g.innerHTML+=`<button onclick="${i==good?'next()':'wrong()'}">${e}</button>`;
+ });
+ timer=setTimeout(wrong,3500);
+ }
+
+ if(fase==6){
+ memSel=[]; memOk=0;
+ let arr=["❤️","❤️","💔","💔","😈","😈"];
+ arr.sort(()=>Math.random()-.5);
+ g.innerHTML="<h2>Fase 6</h2><p>Memória</p><div class='grid'>";
+ arr.forEach(e=>{
+ g.innerHTML+=`<div class="mem" onclick="mem(this,'${e}')">❓</div>`;
+ });
+ g.innerHTML+="</div>";
+ }
+
+ if(fase==7){
+ g.innerHTML=`<h2>Fase 7</h2><p>Clique quando aparecer AGORA</p>
+ <button id="ref" disabled>Espere...</button>`;
+ let t=1000+Math.random()*1500;
+ setTimeout(()=>{
+ let b=document.getElementById("ref");
+ b.textContent="AGORA";
+ b.disabled=false;
+ b.onclick=next;
+ timer=setTimeout(wrong,1200);
+ },t);
+ }
+
+ if(fase==8){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("final").classList.remove("hidden");
+ document.getElementById("loveSound").play();
+ confete();
+ }
+}
+
+function mem(el,val){
+ if(el.textContent!="❓") return;
+ el.textContent=val;
+ memSel.push({el,val});
+ if(memSel.length==2){
+ if(memSel[0].val==memSel[1].val){
+ memOk++;
+ memSel=[];
+ if(memOk==3) setTimeout(next,800);
+ }else{
+ setTimeout(()=>{
+ memSel[0].el.textContent="❓";
+ memSel[1].el.textContent="❓";
+ memSel=[]; wrong();
+ },700);
+ }
+ }
+}
+
+function heartsRain(){
+ setInterval(()=>{
+ let h=document.createElement("div");
+ h.innerText="❤️";
+ h.className="falling";
+ h.style.left=Math.random()*100+"vw";
+ h.style.animationDuration=(3+Math.random()*3)+"s";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),6000);
+ },700);
+}
+
+function confete(){
+ setInterval(()=>{
+ let c=document.createElement("div");
+ c.className="confete";
+ c.innerText="🎉";
+ c.style.left=Math.random()*100+"vw";
+ c.style.animationDuration=(2+Math.random()*3)+"s";
+ document.body.appendChild(c);
+ setTimeout(()=>c.remove(),5000);
+ },300);
+}
+</script>
+
+</body>
+</html>
